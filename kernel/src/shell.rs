@@ -5,6 +5,10 @@ use crate::{key, launch, log, present, wait_ms};
 use pixel_platform::{Api, Canvas, DOWN, ENTER, ESC, LEFT, RIGHT, UP};
 
 const MAX_FILES: usize = 96;
+const MAX_GAMES: usize = 96;
+const CARD_COLUMNS: usize = 2;
+const GAMES_PREVIOUS: Area = Area(682, 520, 138, 34);
+const GAMES_NEXT: Area = Area(846, 520, 138, 34);
 const FILE_ROWS: usize = 8;
 const MINT: u32 = 0x4fe0b0;
 const PEACH: u32 = 0xff916d;
@@ -202,7 +206,9 @@ impl Browser {
 struct Shell<'a> {
     api: &'a Api,
     disk: Option<Fat16>,
-    games: [&'a [u8]; 2],
+    app_buffer: &'a mut [u8],
+    games: [Entry; MAX_GAMES],
+    game_count: usize,
     settings: Settings,
     page: Page,
     game: usize,
@@ -213,7 +219,7 @@ struct Shell<'a> {
     pointer: Option<Point>,
 }
 
-pub fn run(api: &Api, snake: &[u8], pong: &[u8]) -> ! {
+pub fn run(api: &Api, app_buffer: &mut [u8]) -> ! {
     let disk = Fat16::mount();
     if disk.is_some() {
         log("PIXEL: FAT16 mounted after firmware exit\n");
@@ -228,7 +234,9 @@ pub fn run(api: &Api, snake: &[u8], pong: &[u8]) -> ! {
     let mut shell = Shell {
         api,
         disk,
-        games: [snake, pong],
+        app_buffer,
+        games: [Entry::EMPTY; MAX_GAMES],
+        game_count: 0,
         settings: saved.unwrap_or_default(),
         page: Page::Home,
         game: 0,
@@ -238,6 +246,7 @@ pub fn run(api: &Api, snake: &[u8], pong: &[u8]) -> ! {
         status: "",
         pointer: None,
     };
+    shell.scan_apps();
     let mut dirty = true;
     loop {
         if dirty {
@@ -266,6 +275,74 @@ pub fn run(api: &Api, snake: &[u8], pong: &[u8]) -> ! {
 }
 
 impl Shell<'_> {
+    fn scan_apps(&mut self) {
+        let Some(disk) = self.disk.as_ref() else {
+            return;
+        };
+        let Some(folder) = disk.find(0, b"APPS       ") else {
+            return;
+        };
+        if !folder.directory || folder.cluster < 2 {
+            return;
+        }
+        let mut count = 0;
+        let scanned = disk.list(folder.cluster, |entry| {
+            if !entry.directory
+                && entry.name[8..] == *b"ELF"
+                && (64..=self.app_buffer.len()).contains(&(entry.size as usize))
+            {
+                self.games[count] = entry;
+                count += 1;
+            }
+            count < self.games.len()
+        });
+        if scanned.is_some() {
+            self.game_count = count;
+            log("PIXEL: APPS catalog loaded from FAT16\n");
+        } else {
+            self.status = "COULD NOT READ APPS DIRECTORY";
+        }
+    }
+
+    fn card_start(&self) -> usize {
+        self.game / CARD_COLUMNS * CARD_COLUMNS
+    }
+
+    fn visible_cards(&self) -> &[Entry] {
+        let start = self.card_start();
+        &self.games[start..(start + CARD_COLUMNS).min(self.game_count)]
+    }
+
+    fn play(&mut self) {
+        let entry = self.games[self.game];
+        let file = &mut self.app_buffer[..entry.size as usize];
+        let loaded = self
+            .disk
+            .as_ref()
+            .and_then(|disk| disk.read_file(entry, file));
+        let mut name = [0; 12];
+        let len = entry.label(&mut name);
+        log("PIXEL: launch ");
+        log(core::str::from_utf8(&name[..len]).unwrap_or("?"));
+        log("\n");
+        self.status = if loaded == Some(file.len()) && launch(file, self.api) {
+            log("PIXEL: application returned to menu\n");
+            ""
+        } else {
+            log("PIXEL: application read or ELF validation failed\n");
+            "CANNOT OPEN THIS GAME / CHECK THE ELF FILE"
+        };
+        for _ in 0..32 {
+            let _ = key();
+        }
+        // Discard mouse button presses during the game.
+        if let Some(update) = mouse::take()
+            && self.pointer.is_some()
+        {
+            self.pointer = Some(update.position);
+        }
+    }
+
     fn click(&mut self, point: Point) {
         if self.page != Page::Home && BACK.contains(point) {
             self.handle(ESC);
@@ -273,8 +350,19 @@ impl Shell<'_> {
         }
         match self.page {
             Page::Home => {
-                if let Some(i) = (0..2).find(|&i| card(i).contains(point)) {
-                    self.game = i;
+                let start = self.card_start();
+                if start > 0 && GAMES_PREVIOUS.contains(point) {
+                    self.game = start - CARD_COLUMNS;
+                    self.dock = None;
+                    self.status = "";
+                } else if start + CARD_COLUMNS < self.game_count && GAMES_NEXT.contains(point) {
+                    self.game = start + CARD_COLUMNS;
+                    self.dock = None;
+                    self.status = "";
+                } else if let Some(i) =
+                    (0..self.visible_cards().len()).find(|&i| card(i).contains(point))
+                {
+                    self.game = start + i;
                     self.dock = None;
                     self.handle(ENTER);
                 } else if let Some(i) = (0..3).find(|&i| shortcut(i).contains(point)) {
@@ -309,7 +397,15 @@ impl Shell<'_> {
     fn handle(&mut self, event: u32) {
         match self.page {
             Page::Home => match (self.dock, event) {
-                (None, LEFT | RIGHT) => self.game ^= 1,
+                (None, LEFT | RIGHT) if self.game_count > 0 => {
+                    let step = if event == LEFT {
+                        self.game_count - 1
+                    } else {
+                        1
+                    };
+                    self.game = (self.game + step) % self.game_count;
+                    self.status = "";
+                }
                 (None, DOWN) => self.dock = Some(0),
                 (Some(_), UP | ESC) => self.dock = None,
                 (Some(i), LEFT) => self.dock = Some((i + 2) % 3),
@@ -321,28 +417,7 @@ impl Shell<'_> {
                         self.browser.refresh(self.disk.as_ref());
                     }
                 }
-                (None, ENTER) => {
-                    log(if self.game == 0 {
-                        "PIXEL: launch SNAKE.ELF\n"
-                    } else {
-                        "PIXEL: launch PONG.ELF\n"
-                    });
-                    self.status = if launch(self.games[self.game], self.api) {
-                        log("PIXEL: application returned to menu\n");
-                        ""
-                    } else {
-                        "APPLICATION LOAD FAILED"
-                    };
-                    for _ in 0..32 {
-                        let _ = key();
-                    }
-                    // Games use the keyboard. Discard button edges generated there.
-                    if let Some(update) = mouse::take()
-                        && self.pointer.is_some()
-                    {
-                        self.pointer = Some(update.position);
-                    }
-                }
+                (None, ENTER) if self.game_count > 0 => self.play(),
                 _ => {}
             },
             Page::Files => match event {
@@ -440,31 +515,68 @@ impl Shell<'_> {
         );
     }
 
+    fn game_page_button(&self, c: &Canvas, p: Palette, area: Area, label: &str) {
+        let hovered = self.pointer.is_some_and(|point| area.contains(point));
+        area.fill(c, if hovered { p.raised } else { p.panel });
+        c.text(
+            area.0 + 13,
+            area.1 + 10,
+            label,
+            2,
+            if hovered { p.accent } else { p.ink },
+        );
+    }
+
     fn home(&self, c: &Canvas, p: Palette) {
         c.text(40, 128, "GAME LIBRARY", 4, p.ink);
-        for (i, title) in ["SNAKE", "PONG"].into_iter().enumerate() {
-            let area = card(i);
-            let x = area.0;
-            let active = self.dock.is_none() && self.game == i;
-            let hovered = self.pointer.is_some_and(|point| area.contains(point));
-            area.fill(c, if active || hovered { p.accent } else { p.line });
-            c.rect(x + 4, 200, 452, 311, p.panel);
-            cover(c, x + 4, 200, i);
-            c.text(x + 24, 448, title, 4, p.ink);
+        if self.game_count == 0 {
+            c.text(40, 260, "NO GAMES FOUND", 3, p.ink);
             c.text(
-                x + 24,
-                483,
-                if i == 0 {
-                    "EAT AND GROW"
-                } else {
-                    "FIRST TO FIVE"
-                },
+                40,
+                309,
+                "COPY AN ELF FILE INTO APPS AND RESTART",
                 2,
                 p.muted,
             );
+        }
+        let start = self.card_start();
+        for (i, entry) in self.visible_cards().iter().enumerate() {
+            let area = card(i);
+            let x = area.0;
+            let active = self.dock.is_none() && self.game == start + i;
+            let hovered = self.pointer.is_some_and(|point| area.contains(point));
+            area.fill(c, if active || hovered { p.accent } else { p.line });
+            c.rect(x + 4, 200, 452, 311, p.panel);
+            let subtitle = match &entry.name {
+                b"SNAKE   ELF" => {
+                    cover(c, x + 4, 200, 0);
+                    "EAT AND GROW"
+                }
+                b"PONG    ELF" => {
+                    cover(c, x + 4, 200, 1);
+                    "FIRST TO FIVE"
+                }
+                _ => {
+                    c.rect(x + 4, 200, 452, 225, p.raised);
+                    c.rect(x + 182, 270, 96, 80, p.panel);
+                    c.text(x + 204, 299, "[>]", 3, p.accent);
+                    "CUSTOM GAME"
+                }
+            };
+            let mut name = [0; 12];
+            let len = entry.label(&mut name);
+            let title = core::str::from_utf8(&name[..len - 4]).unwrap_or("GAME");
+            c.text(x + 24, 448, title, 4, p.ink);
+            c.text(x + 24, 483, subtitle, 2, p.muted);
             if active {
                 c.text(x + 350, 463, "PLAY >", 2, p.accent);
             }
+        }
+        if start > 0 {
+            self.game_page_button(c, p, GAMES_PREVIOUS, "PREVIOUS");
+        }
+        if start + CARD_COLUMNS < self.game_count {
+            self.game_page_button(c, p, GAMES_NEXT, "NEXT");
         }
         for (i, name) in ["FILES", "SETTINGS", "SYSTEM"].into_iter().enumerate() {
             let area = shortcut(i);
@@ -671,7 +783,7 @@ impl Shell<'_> {
                     "DISK NOT MOUNTED"
                 },
             ),
-            ("APPLICATIONS", "2 NATIVE ELF / ABI 1"),
+            ("APPLICATIONS", "ELF / ABI 1"),
         ]
         .into_iter()
         .enumerate()

@@ -1,0 +1,18 @@
+PIXEL: bootloader start
+PIXEL: framebuffer ready
+PIXEL: ExitBootServices OK; kernel active
+PIXEL: VGA page flipping active
+PIXEL: PS/2 mouse ready
+PIXEL: FAT16 mounted after firmware exit
+PIXEL: settings loaded from disk
+PIXEL: APPS catalog loaded from FAT16
+PIXEL: launch SNAKE.ELF
+PIXEL: application returned to menu
+PIXEL: launch PONG.ELF
+PIXEL: application returned to menu
+PIXEL: launch FIRST.ELF
+PIXEL: application returned to menu
+PIXEL: launch BAD.ELF
+PIXEL: application read or ELF validation failed
+PIXEL: launch SNAKE.ELF
+PIXEL: application returned to menu

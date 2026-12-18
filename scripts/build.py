@@ -35,7 +35,7 @@ def disk(files,output):
     efi=allocate(bytes(2048));boot_dir=allocate(bytes(2048));apps=allocate(bytes(2048))
     system=allocate(bytes(2048)); docs=allocate(bytes(2048))
     settings=bytearray(512); settings[:4]=b'PXL2'; settings[7]=0xa5
-    guide=b'PIXEL OS 0.1\n\nBOOT DISK / FAT16\n\nAPPS HOLDS THE NATIVE SNAKE AND PONG BINARIES.\nSETTINGS ARE SAVED IN SYSTEM/SETTINGS.BIN.\n\nPRESS ESC TO RETURN TO THE FILE LIST.'
+    guide=b'PIXEL OS 0.1\n\nBOOT DISK / FAT16\n\nCOPY ELF GAMES INTO APPS AND RESTART.\nSETTINGS ARE SAVED IN SYSTEM/SETTINGS.BIN.\n\nPRESS ESC TO RETURN TO THE FILE LIST.'
     config=allocate(settings); guide_cluster=allocate(guide)
     root_entries=b''.join(entry(name,16,cluster) for name,cluster in [
         ('DOCS       ',docs),('APPS       ',apps),('EFI        ',efi),('SYSTEM     ',system)])

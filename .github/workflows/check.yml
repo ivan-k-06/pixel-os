@@ -12,8 +12,9 @@ jobs:
       - run: python3 scripts/check.py
       - run: python3 scripts/build.py
       - name: Install emulator
-        run: sudo apt-get update && sudo apt-get install -y qemu-system-x86 ovmf ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y qemu-system-x86 ovmf ffmpeg mtools
       - run: python3 scripts/smoke.py
+      - run: python3 scripts/check_apps.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

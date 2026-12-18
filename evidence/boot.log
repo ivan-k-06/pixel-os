@@ -1,10 +1,11 @@
 PIXEL: bootloader start
-PIXEL: applications validated; framebuffer ready
+PIXEL: framebuffer ready
 PIXEL: ExitBootServices OK; kernel active
 PIXEL: VGA page flipping active
 PIXEL: PS/2 mouse ready
 PIXEL: FAT16 mounted after firmware exit
 PIXEL: settings loaded from disk
+PIXEL: APPS catalog loaded from FAT16
 PIXEL: launch SNAKE.ELF
 PIXEL: application returned to menu
 PIXEL: launch PONG.ELF
@@ -16,12 +17,13 @@ PIXEL: settings saved and read back
 
 --- Reboot and mouse ---
 PIXEL: bootloader start
-PIXEL: applications validated; framebuffer ready
+PIXEL: framebuffer ready
 PIXEL: ExitBootServices OK; kernel active
 PIXEL: VGA page flipping active
 PIXEL: PS/2 mouse ready
 PIXEL: FAT16 mounted after firmware exit
 PIXEL: settings loaded from disk
+PIXEL: APPS catalog loaded from FAT16
 PIXEL: settings saved and read back
 PIXEL: FAT16 opened directory
 PIXEL: FAT16 read text file

@@ -1,6 +1,5 @@
 #![no_std]
 #![no_main]
-extern crate alloc;
 mod disk;
 mod mouse;
 mod shell;
@@ -12,7 +11,7 @@ use pixel_platform::*;
 use uefi::{
     Status,
     boot::{self, AllocateType, MemoryType},
-    cstr16, entry,
+    entry,
     proto::console::gop::{GraphicsOutput, PixelFormat},
 };
 
@@ -217,20 +216,20 @@ fn main() -> Status {
     uefi::helpers::init().unwrap();
     boot::set_watchdog_timer(0, 0x10000, None).unwrap();
     log("PIXEL: bootloader start\n");
-    let mut fs =
-        uefi::fs::FileSystem::new(boot::get_image_file_system(boot::image_handle()).unwrap());
-    let snake = fs
-        .read(cstr16!("\\APPS\\SNAKE.ELF"))
-        .expect("SNAKE.ELF missing");
-    let pong = fs
-        .read(cstr16!("\\APPS\\PONG.ELF"))
-        .expect("PONG.ELF missing");
-    Elf::parse(&snake).expect("invalid Snake ELF");
-    Elf::parse(&pong).expect("invalid Pong ELF");
-    drop(fs);
-    // Leak bytes deliberately: no allocator/deallocator is used after firmware exit.
-    let snake = alloc::boxed::Box::leak(snake.into_boxed_slice());
-    let pong = alloc::boxed::Box::leak(pong.into_boxed_slice());
+    // Keep file bytes separate from the executable region, so clearing BSS
+    // and loading segments cannot overwrite the source.
+    let app_buffer = boot::allocate_pages(
+        AllocateType::AnyPages,
+        MemoryType::LOADER_DATA,
+        APP_SIZE / 4096,
+    )
+    .expect("application file buffer unavailable");
+    // SAFETY: this allocation is exclusive to the application loader and
+    // retained after ExitBootServices. Initialize it before borrowing a slice.
+    let app_buffer = unsafe {
+        ptr::write_bytes(app_buffer.as_ptr(), 0, APP_SIZE);
+        core::slice::from_raw_parts_mut(app_buffer.as_ptr(), APP_SIZE)
+    };
     boot::allocate_pages(
         AllocateType::Address(APP_BASE),
         MemoryType::LOADER_CODE,
@@ -273,7 +272,7 @@ fn main() -> Status {
         TICKS_MS = ((tsc() - before) / 20).max(1);
         START = tsc();
     }
-    log("PIXEL: applications validated; framebuffer ready\n");
+    log("PIXEL: framebuffer ready\n");
     // SAFETY: all file/protocol handles are closed, live allocations are deliberately
     // retained, and kernel() never returns or invokes any UEFI service.
     let map = unsafe { boot::exit_boot_services(None) };
@@ -284,9 +283,9 @@ fn main() -> Status {
     log("PIXEL: ExitBootServices OK; kernel active\n");
     video_init();
     keyboard_init();
-    kernel(snake, pong)
+    kernel(app_buffer)
 }
-fn kernel(snake: &[u8], pong: &[u8]) -> ! {
+fn kernel(app_buffer: &mut [u8]) -> ! {
     let api = Api {
         version: ABI_VERSION,
         width: unsafe { WIDTH as u32 },
@@ -297,14 +296,14 @@ fn kernel(snake: &[u8], pong: &[u8]) -> ! {
         sleep,
     };
     mouse::init(api.width, api.height);
-    shell::run(&api, snake, pong)
+    shell::run(&api, app_buffer)
 }
 fn launch(bytes: &[u8], api: &Api) -> bool {
     let Ok(elf) = Elf::parse(bytes) else {
         return false;
     };
     // SAFETY: ELF parser checks every segment and entry inside a separately reserved
-    // 2 MiB region. Only trusted, bundled binaries execute, synchronously at ring 0.
+    // 2 MiB region. Installed binaries run synchronously in ring 0 and must be trusted.
     unsafe {
         ptr::write_bytes(APP_BASE as *mut u8, 0, APP_SIZE);
         for s in elf.segments() {
