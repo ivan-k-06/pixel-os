@@ -1,0 +1,23 @@
+name: Check Pixel OS
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-uefi,x86_64-unknown-none
+          components: rustfmt,clippy
+      - run: python3 scripts/check.py
+      - run: python3 scripts/build.py
+      - name: Install emulator
+        run: sudo apt-get update && sudo apt-get install -y qemu-system-x86 ovmf ffmpeg
+      - run: python3 scripts/smoke.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pixel-os-build-and-evidence
+          path: |
+            build/
+            evidence/

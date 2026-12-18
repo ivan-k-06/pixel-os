@@ -1,0 +1,8 @@
+[package]
+name = "pong"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+pixel-platform = { path = "../../crates/platform" }
+pixel-game = { path = "../../crates/game" }

@@ -1,6 +1,13 @@
-[package]
-name = "pixel-os"
-version = "0.1.0"
-edition = "2024"
+[workspace]
+resolver = "2"
+members = ["crates/platform", "crates/game", "kernel", "apps/snake", "apps/pong"]
+default-members = ["crates/platform", "crates/game"]
 
-[dependencies]
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
+opt-level = 2
+lto = true
+codegen-units = 1

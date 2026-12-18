@@ -1,0 +1,12 @@
+{
+  "result": "PASS",
+  "graphics": "two VGA pages; stable idle home; exact return frame",
+  "applications": [
+    "SNAKE.ELF",
+    "PONG.ELF"
+  ],
+  "returns_to_menu": 4,
+  "mouse": "PS/2 cursor, both games, system, folders, text preview, settings and back",
+  "fat16": "mounted after ExitBootServices; directory and TXT opened",
+  "settings": "two changes verified; light theme and accent persisted after VM restart; defaults restored"
+}
