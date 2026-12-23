@@ -1,0 +1,166 @@
+//! Shell translations. Array order matches the persistent language setting.
+pub const LANGUAGES: [&str; 5] = ["English", "Русский", "Deutsch", "简体中文", "Français"];
+
+pub fn translate(language: u8, message: &str) -> &str {
+    let translations = match message {
+        "GAME LIBRARY" => [
+            "Библиотека игр",
+            "Spielebibliothek",
+            "游戏库",
+            "Bibliothèque de jeux",
+        ],
+        "NO GAMES FOUND" => [
+            "Игры не найдены",
+            "Keine Spiele gefunden",
+            "未找到游戏",
+            "Aucun jeu trouvé",
+        ],
+        "COPY AN ELF FILE INTO APPS AND RESTART" => [
+            "Скопируйте ELF в APPS и перезапустите систему",
+            "ELF nach APPS kopieren und neu starten",
+            "将 ELF 复制到 APPS 后重启",
+            "Copiez le fichier ELF dans APPS et redémarrez",
+        ],
+        "EAT AND GROW" => [
+            "Ешьте и растите",
+            "Fressen und wachsen",
+            "吃掉食物并长大",
+            "Mangez et grandissez",
+        ],
+        "FIRST TO FIVE" => [
+            "До пяти очков",
+            "Bis fünf Punkte",
+            "先得五分获胜",
+            "Premier à cinq points",
+        ],
+        "CUSTOM GAME" => [
+            "Своя игра",
+            "Eigenes Spiel",
+            "自定义游戏",
+            "Jeu personnalisé",
+        ],
+        "PLAY >" => ["Играть ›", "Spielen ›", "开始 ›", "Jouer ›"],
+        "PREVIOUS" => ["Назад", "Zurück", "上一页", "Précédent"],
+        "NEXT" => ["Далее", "Weiter", "下一页", "Suivant"],
+        "FILES" => ["Файлы", "Dateien", "文件", "Fichiers"],
+        "SETTINGS" => ["Настройки", "Einstellungen", "设置", "Paramètres"],
+        "SYSTEM" => ["Система", "System", "系统", "Système"],
+        "PIXEL DISK /" => [
+            "Диск Pixel /",
+            "Pixel-Disk /",
+            "Pixel 磁盘 /",
+            "Disque Pixel /",
+        ],
+        "DISK OR DIRECTORY UNAVAILABLE" => [
+            "Диск или папка недоступны",
+            "Datenträger oder Ordner nicht verfügbar",
+            "磁盘或文件夹不可用",
+            "Disque ou dossier inaccessible",
+        ],
+        "EMPTY FOLDER" => ["Папка пуста", "Ordner ist leer", "空文件夹", "Dossier vide"],
+        "DIR" => ["Папка", "Ordner", "文件夹", "Dossier"],
+        "FILE" => ["Файл", "Datei", "文件", "Fichier"],
+        "FIRST 96 ENTRIES" => [
+            "Первые 96 записей",
+            "Erste 96 Einträge",
+            "前 96 项",
+            "96 premières entrées",
+        ],
+        "BYTES" => ["байт", "Bytes", "字节", "octets"],
+        "EMPTY FILE" => ["Файл пуст", "Leere Datei", "空文件", "Fichier vide"],
+        "READ ERROR" => [
+            "Ошибка чтения",
+            "Lesefehler",
+            "读取失败",
+            "Erreur de lecture",
+        ],
+        "BINARY FILE / PREVIEW UNAVAILABLE" => [
+            "Для двоичного файла нет предпросмотра",
+            "Keine Vorschau für Binärdatei",
+            "无法预览二进制文件",
+            "Aucun aperçu pour ce fichier binaire",
+        ],
+        "LIGHT" => ["Светлая", "Hell", "浅色", "Clair"],
+        "DARK" => ["Тёмная", "Dunkel", "深色", "Sombre"],
+        "MINT" => ["Мятный", "Minze", "薄荷绿", "Menthe"],
+        "PEACH" => ["Персиковый", "Pfirsich", "蜜桃色", "Pêche"],
+        "VIOLET" => ["Фиолетовый", "Violett", "紫色", "Violet"],
+        "CLICK / ENTER" => [
+            "Нажмите Enter",
+            "Enter drücken",
+            "按 Enter",
+            "Appuyer sur Entrée",
+        ],
+        "THEME" => ["Тема", "Design", "主题", "Thème"],
+        "ACCENT COLOR" => ["Цвет акцента", "Akzentfarbe", "强调色", "Couleur d’accent"],
+        "LANGUAGE" => ["Язык", "Sprache", "语言", "Langue"],
+        "RESTORE DEFAULTS" => [
+            "Сброс настроек",
+            "Zurücksetzen",
+            "恢复默认设置",
+            "Réinitialiser",
+        ],
+        "CHANGES APPLY IMMEDIATELY" => [
+            "Изменения применяются сразу",
+            "Änderungen gelten sofort",
+            "更改立即生效",
+            "Les changements s’appliquent immédiatement",
+        ],
+        "RELEASE" => ["Версия", "Version", "版本", "Version"],
+        "PROCESSOR" => ["Процессор", "Prozessor", "处理器", "Processeur"],
+        "X86-64 / SINGLE CORE" => [
+            "x86-64 / одно ядро",
+            "x86-64 / ein Kern",
+            "x86-64 / 单核",
+            "x86-64 / un cœur",
+        ],
+        "DISPLAY" => ["Экран", "Anzeige", "显示", "Affichage"],
+        "STORAGE" => ["Диск", "Speicher", "存储", "Stockage"],
+        "IDE / FAT16 MOUNTED" => [
+            "IDE / FAT16 подключён",
+            "IDE / FAT16 eingebunden",
+            "IDE / FAT16 已挂载",
+            "IDE / FAT16 monté",
+        ],
+        "DISK NOT MOUNTED" => [
+            "Диск не подключён",
+            "Datenträger nicht eingebunden",
+            "磁盘未挂载",
+            "Disque non monté",
+        ],
+        "APPLICATIONS" => ["Приложения", "Anwendungen", "应用程序", "Applications"],
+        "COULD NOT READ APPS DIRECTORY" => [
+            "Не удалось прочитать папку APPS",
+            "Ordner APPS konnte nicht gelesen werden",
+            "无法读取 APPS 文件夹",
+            "Impossible de lire le dossier APPS",
+        ],
+        "CANNOT OPEN THIS GAME / CHECK THE ELF FILE" => [
+            "Не удалось открыть игру. Проверьте ELF",
+            "Spiel konnte nicht geöffnet werden. ELF prüfen",
+            "无法启动游戏，请检查 ELF 文件",
+            "Impossible de lancer le jeu. Vérifiez le fichier ELF",
+        ],
+        "SAVED TO DISK" => ["Сохранено", "Gespeichert", "已保存", "Enregistré"],
+        "ACTIVE FOR THIS SESSION / DISK WRITE FAILED" => [
+            "Только до перезапуска: ошибка записи",
+            "Nur für diese Sitzung: Schreibfehler",
+            "仅本次有效：写入失败",
+            "Cette session seulement : erreur d’écriture",
+        ],
+        "Select" => ["Выбор", "Auswählen", "选择", "Choisir"],
+        "Sections" => ["Разделы", "Bereiche", "功能区", "Sections"],
+        "Games" => ["К играм", "Zu den Spielen", "返回游戏", "Vers les jeux"],
+        "Play" => ["Запуск", "Starten", "启动", "Lancer"],
+        "Open" => ["Открыть", "Öffnen", "打开", "Ouvrir"],
+        "Click" => ["Клик", "Klick", "点击", "Clic"],
+        "Change" => ["Изменить", "Ändern", "更改", "Modifier"],
+        "Back" => ["Назад", "Zurück", "返回", "Retour"],
+        _ => return message,
+    };
+    language
+        .checked_sub(1)
+        .and_then(|index| translations.get(usize::from(index)))
+        .copied()
+        .unwrap_or(message)
+}

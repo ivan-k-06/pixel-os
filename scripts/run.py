@@ -12,15 +12,18 @@ RELEASE_DISK = ROOT / 'build/pixel-os.img'
 USER_DISK = ROOT / 'build/pixel-os-user.img'
 
 
-def firmware():
+def firmware(qemu):
     candidates = [
-        os.environ.get('OVMF_CODE'), '/opt/homebrew/share/qemu/edk2-x86_64-code.fd',
+        os.environ.get('OVMF_CODE'),
+        Path(qemu).parent / 'share' / 'edk2-x86_64-code.fd',
+        Path(qemu).parent.parent / 'share' / 'qemu' / 'edk2-x86_64-code.fd',
+        '/opt/homebrew/share/qemu/edk2-x86_64-code.fd',
         '/usr/share/OVMF/OVMF_CODE.fd', '/usr/share/OVMF/OVMF_CODE_4M.fd',
         '/usr/share/edk2/x64/OVMF_CODE.fd',
     ]
     for path in candidates:
         if path and Path(path).is_file():
-            return str(path)
+            return str(Path(path).resolve())
     raise SystemExit('UEFI firmware not found. Set OVMF_CODE=/path/to/OVMF_CODE.fd')
 
 
@@ -29,7 +32,7 @@ def command(headless=False, image=USER_DISK, log=ROOT / 'build/debug.log', fulls
     if not qemu:
         raise SystemExit('Install QEMU first.')
     drive = str(image.resolve()).replace(',', ',,')
-    flash = firmware().replace(',', ',,')
+    flash = firmware(qemu).replace(',', ',,')
     cmd = [qemu, '-machine', 'pc', '-accel', 'tcg', '-cpu', 'max', '-m', '256M',
            '-smp', '1', '-drive', f'if=pflash,format=raw,readonly=on,file={flash}',
            '-drive', f'format=raw,file={drive},if=ide', '-vga', 'std', '-no-reboot',

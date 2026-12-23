@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
-members = ["crates/platform", "crates/game", "kernel", "apps/snake", "apps/pong", "examples/first-game"]
-default-members = ["crates/platform", "crates/game"]
+members = ["src/crates/platform", "src/crates/game", "src/kernel", "src/apps/snake", "src/apps/pong", "src/examples/first-game"]
+default-members = ["src/crates/platform", "src/crates/game"]
 
 [profile.dev]
 panic = "abort"

@@ -1,7 +1,8 @@
 [package]
-name = "first-game"
-version = "0.1.0"
+name = "snake"
+version = "0.2.0"
 edition = "2024"
 
 [dependencies]
 pixel-platform = { path = "../../crates/platform" }
+pixel-game = { path = "../../crates/game" }

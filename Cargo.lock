@@ -22,7 +22,7 @@ checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 
 [[package]]
 name = "first-game"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "pixel-platform",
 ]
@@ -35,11 +35,11 @@ checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
 name = "pixel-game"
-version = "0.1.0"
+version = "0.2.0"
 
 [[package]]
 name = "pixel-kernel"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "pixel-platform",
  "uefi",
@@ -47,11 +47,11 @@ dependencies = [
 
 [[package]]
 name = "pixel-platform"
-version = "0.1.0"
+version = "0.2.0"
 
 [[package]]
 name = "pong"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "pixel-game",
  "pixel-platform",
@@ -97,7 +97,7 @@ dependencies = [
 
 [[package]]
 name = "snake"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "pixel-game",
  "pixel-platform",

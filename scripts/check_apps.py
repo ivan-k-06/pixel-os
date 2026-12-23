@@ -29,7 +29,7 @@ def main():
         subprocess.run([
             'cargo', 'rustc', '--locked', '-p', 'first-game', '--release', '--target',
             'x86_64-unknown-none', '--', '-C', 'relocation-model=static', '-C',
-            f'link-arg=-T{root / "apps/app.ld"}', '-C', 'link-arg=--no-pie',
+            f'link-arg=-T{root / "src/apps/app.ld"}', '-C', 'link-arg=--no-pie',
         ], cwd=root, check=True)
         binary = root / 'target/x86_64-unknown-none/release/first-game'
         subprocess.run(['mcopy', '-i', img, str(binary), '::/APPS/FIRST.ELF'], check=True)

@@ -1,15 +1,17 @@
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
-     Running unittests src/lib.rs (target/debug/deps/pixel_game-74b72d93e44e6dc6)
+   Compiling pixel-platform v0.2.0 (src/crates/platform)
+   Compiling pixel-game v0.2.0 (src/crates/game)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.83s
+     Running unittests src/lib.rs (target/debug/deps/pixel_game-535bc2986163a6f5)
 
 running 12 tests
 test tests::eat_grows_and_food_is_free ... ok
 test tests::full_board_wins ... ok
-test tests::pong_paddle_clamped ... ok
 test tests::only_one_turn_per_tick ... ok
-test tests::pong_scores_and_resets ... ok
+test tests::pong_paddle_clamped ... ok
 test tests::pong_paddle_reflects ... ok
-test tests::pong_wall_reflects ... ok
+test tests::pong_scores_and_resets ... ok
 test tests::reverse_rejected ... ok
+test tests::pong_wall_reflects ... ok
 test tests::self_collision ... ok
 test tests::snake_moves ... ok
 test tests::vacated_tail_is_safe ... ok
@@ -17,19 +19,19 @@ test tests::wall_collision ... ok
 
 test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-     Running unittests src/lib.rs (target/debug/deps/pixel_platform-ccfd8a80c09e1bff)
+     Running unittests src/lib.rs (target/debug/deps/pixel_platform-6b00f812bf3eaa46)
 
 running 8 tests
 test tests::file_larger_than_memory ... ok
-test tests::outside_reserved_memory ... ok
 test tests::non_executable_entry ... ok
+test tests::outside_reserved_memory ... ok
 test tests::overflowing_table ... ok
 test tests::truncated_header ... ok
 test tests::truncated_segment ... ok
 test tests::valid_image ... ok
 test tests::malformed_inputs_never_panic ... ok
 
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
    Doc-tests pixel_game
 
@@ -43,14 +45,14 @@ running 0 tests
 
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-    Checking pixel-platform v0.1.0 (crates/platform)
-    Checking pixel-game v0.1.0 (crates/game)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.19s
-    Checking pixel-platform v0.1.0 (crates/platform)
-    Checking pixel-kernel v0.1.0 (kernel)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.27s
-    Checking pixel-game v0.1.0 (crates/game)
-    Checking pixel-platform v0.1.0 (crates/platform)
-    Checking snake v0.1.0 (apps/snake)
-    Checking pong v0.1.0 (apps/pong)
+    Checking pixel-platform v0.2.0 (src/crates/platform)
+    Checking pixel-game v0.2.0 (src/crates/game)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.25s
+    Checking pixel-platform v0.2.0 (src/crates/platform)
+    Checking pixel-kernel v0.2.0 (src/kernel)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.42s
+    Checking pixel-platform v0.2.0 (src/crates/platform)
+    Checking pixel-game v0.2.0 (src/crates/game)
+    Checking pong v0.2.0 (src/apps/pong)
+    Checking snake v0.2.0 (src/apps/snake)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.19s

@@ -1,8 +1,10 @@
 #![no_std]
 #![no_main]
 mod disk;
+mod locale;
 mod mouse;
 mod shell;
+mod ui_font;
 use core::{
     arch::{asm, x86_64::_rdtsc},
     ptr,
